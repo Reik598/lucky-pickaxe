@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -55,8 +58,19 @@ jobs:
           timeout 1500 "$HOME/godot" --headless --path . --export-release "Android Play APK" build/lucky-pickaxe.apk
           ls -la build
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lucky-pickaxe-android
-          path: build/
-          if-no-files-found: error
+      # Los archivos salen cifrados con la llave publica de ci/ (solo quien tiene la privada los abre)
+      # y en partes de 90 MB en la rama "entregas", porque GitHub no acepta archivos de mas de 100 MB.
+      - name: Entregar cifrado en la rama entregas
+        run: |
+          cd build
+          openssl rand -hex 32 > k.txt
+          openssl pkeyutl -encrypt -pubin -inkey ../ci/entrega.pub.pem -pkeyopt rsa_padding_mode:oaep -in k.txt -out k.enc
+          tar cf - lucky-pickaxe.aab lucky-pickaxe.apk | openssl enc -aes-256-cbc -pbkdf2 -pass file:k.txt -out lp.tar.enc
+          rm k.txt
+          mkdir ../out && split -b 90m lp.tar.enc ../out/part_ && mv k.enc ../out/
+          sha256sum lucky-pickaxe.aab lucky-pickaxe.apk > ../out/sha256.txt
+          cd ../out
+          git init -q -b entregas
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "build ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" entregas
