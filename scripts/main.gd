@@ -696,6 +696,7 @@ func play_intro(done: Callable) -> void:
 	add_child(intro_v)
 	move_child(intro_v, get_child_count() - 1)
 
+var _logo_taps := 0
 func title_screen() -> void:
 	G.mode = "title"
 	G.T = null
@@ -721,6 +722,15 @@ func title_screen() -> void:
 	logo.add_theme_constant_override("shadow_offset_y", 4)
 	logo.add_theme_color_override("font_shadow_color", Color.BLACK)
 	logo.add_theme_constant_override("line_spacing", -10)
+	if D.DEMO and D.PLAY:
+		# acceso para los revisores de Google Play: 7 toques al título desbloquean el juego completo
+		logo.mouse_filter = Control.MOUSE_FILTER_STOP
+		logo.gui_input.connect(func(ev):
+			if (ev is InputEventMouseButton or ev is InputEventScreenTouch) and ev.pressed:
+				_logo_taps += 1
+				if _logo_taps >= 7:
+					_logo_taps = 0
+					Store._unlock())
 	title_box.add_child(logo)
 	var stamp_l = lbl(L("LAS DEUDAS SE PAGAN", "DEBTS GET PAID"), 30, Color("#d0392f"), 800, HORIZONTAL_ALIGNMENT_CENTER, false)
 	var stamp = panel(stamp_l, flat(Color(0, 0, 0, 0), Color("#d0392f"), 2, 10, 5))
