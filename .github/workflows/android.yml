@@ -44,17 +44,15 @@ jobs:
           mkdir -p "$HOME/.config/godot"
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$ANDROID_HOME" "$JAVA_HOME" "$RUNNER_TEMP/debug.keystore" > "$HOME/.config/godot/editor_settings-4.6.tres"
 
-      - name: Importar y preparar Android
+      - name: Importar recursos
         run: |
-          "$HOME/godot" --headless --path . --import || true
-          "$HOME/godot" --headless --path . --install-android-build-template
-          ls android/build | head
+          timeout 600 "$HOME/godot" --headless --path . --import || true
 
       - name: Exportar AAB y APK (sin firmar)
         run: |
           mkdir -p build
-          "$HOME/godot" --headless --path . --export-release "Android Play AAB" build/lucky-pickaxe.aab
-          "$HOME/godot" --headless --path . --export-release "Android Play APK" build/lucky-pickaxe.apk
+          timeout 1500 "$HOME/godot" --headless --path . --install-android-build-template --export-release "Android Play AAB" build/lucky-pickaxe.aab
+          timeout 1500 "$HOME/godot" --headless --path . --export-release "Android Play APK" build/lucky-pickaxe.apk
           ls -la build
 
       - uses: actions/upload-artifact@v4
