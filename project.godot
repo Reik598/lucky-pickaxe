@@ -1,0 +1,57 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/quit_on_go_back=false
+
+config/name="Lucky Pickaxe"
+config/description="Pica rocas, paga las deudas del abuelo y salva la mina."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.3", "Mobile")
+config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.0588, 0.0471, 0.0392, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+D="*res://scripts/data.gd"
+Snd="*res://scripts/audio.gd"
+Art="*res://scripts/art.gd"
+G="*res://scripts/game.gd"
+Store="*res://scripts/store.gd"
+
+[display]
+
+window/size/viewport_width=360
+window/size/viewport_height=640
+window/size/window_width_override=405
+window/size/window_height_override=720
+window/size/window_width_override.pc=540
+window/size/window_height_override.pc=960
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[gui]
+
+theme/custom="res://theme.tres"
+common/snap_controls_to_pixels=false
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+textures/vram_compression/import_s3tc_bptc=true
+environment/defaults/default_clear_color=Color(0.0588, 0.0471, 0.0392, 1)
+2d/snap/snap_2d_transforms_to_pixel=false
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/GodotGooglePlayBilling/plugin.cfg")
