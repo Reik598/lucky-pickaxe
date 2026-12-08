@@ -1039,7 +1039,7 @@ func boss_hit(o: Dictionary, dmg: float, hx: float, hy: float) -> float:
 	if T.ores.any(func(g): return g.get("guard", false)) and not build_pierce():
 		dmg *= 0.5
 		if not tag: tag = [D.L("Sus guardias lo protegen", "Its guards protect it"), "#b8c4d6"]
-	if o.get("hot", 0) > 0 and not T.overtime:
+	if o.get("hot", 0) > 0 and not T.overtime and get("_mole") == 0:  # al topo no le cobra energía la quemada
 		T.energy -= min(2, max(0, T.energy))
 		tag = [D.L("¡Quema! -2 energía", "It burns! -2 energy"), "#ff8a4a"]
 		o.tagT = 0.0

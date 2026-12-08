@@ -670,8 +670,8 @@ func _mole_target(m: Dictionary):
 	var cands = T.ores.filter(func(o): return o.pop >= 1 and o.hp > 0 and not o.get("cursed") and not o.get("plant") and not (hasc("to_listo") and o.get("gas")))
 	if cands.is_empty(): return null
 	var boss = cands.filter(func(o): return o.get("boss") or o.get("heart"))
-	if not boss.is_empty() and randf() < (0.6 if hasc("to_valiente") else 0.35):
-		return boss[0]
+	if not boss.is_empty():
+		return boss[0]  # con jefe o Corazón en pantalla el topo siempre va por él
 	if hasc("to_olfato"):
 		var good = cands.filter(func(o): return (o.golden or o.vein or o.get("chest") or o.get("rainbow")) and not taken.has(o))
 		if not good.is_empty(): cands = good
@@ -717,6 +717,8 @@ func _mole_tick(m: Dictionary, dt: float) -> void:
 		if randf() < 0.5:
 			part({"x": m.x, "y": m.y, "z": 2.0, "vx": D.rand(-40, 40) * u, "vy": D.rand(-15, 15) * u, "vz": D.rand(40, 100) * u, "c": "#6e5643" if randf() < 0.5 else "#4f3d30", "life": 0.4, "s": D.rand(1.5, 3) * u, "rock": true})
 		return
+	if _mole_ok(m.tgt) and not (m.tgt.get("boss") or m.tgt.get("heart")) and T.ores.any(func(o): return (o.get("boss") or o.get("heart")) and o.hp > 0 and o.pop >= 1):
+		m.tgt = null  # apareció el jefe: deja la roca y va por él
 	if not _mole_ok(m.tgt):
 		var nt = _mole_target(m)
 		if nt == null: return
