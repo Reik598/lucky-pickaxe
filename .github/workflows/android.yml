@@ -33,7 +33,7 @@ jobs:
       - name: Plugin de pagos de Google Play
         run: |
           git clone -q --depth 1 --branch 3.3.0 https://github.com/godot-sdk-integrations/godot-google-play-billing "$RUNNER_TEMP/billing"
-          (cd "$RUNNER_TEMP/billing" && ./gradlew --no-daemon -q assemble)
+          (cd "$RUNNER_TEMP/billing" && for i in 1 2 3; do ./gradlew --no-daemon assemble && break; [ $i = 3 ] && exit 1; echo "Reintento $i"; sleep 30; done)
           mkdir -p addons/GodotGooglePlayBilling/bin
           cp -r "$RUNNER_TEMP/billing/addons/GodotGooglePlayBilling/bin/." addons/GodotGooglePlayBilling/bin/
           find addons -name "*.aar"
